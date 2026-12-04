@@ -11,6 +11,8 @@ npm run dev
 
 Open http://localhost:5180. To score from a phone on the same Wi-Fi, run `npm run host` and open the Network address it prints.
 
+Both dev and production talk to the same Firestore database, so fill in the Firebase config first (see **Deploying to Firebase** below).
+
 `npm test` runs the scoring rules tests. `npm run build` makes a production build in `dist`.
 
 ## What it does
@@ -28,17 +30,41 @@ Open http://localhost:5180. To score from a phone on the same Wi-Fi, run `npm ru
 
 ## Where the data lives
 
-Everything is saved in a SQLite file, `data/dart-night.sqlite`, on the computer running `npm run dev` (or `npm run host` / `npm run preview`). Every phone and laptop that opens the app sees the same players and table. Set `DART_DB` to use a different file. Needs Node 22.5 or later (it uses the built-in `node:sqlite`).
+Everything is saved in **Cloud Firestore** as a single shared document (`app/state`). Every phone and laptop that opens the app sees the same players and table, and changes sync live across devices. A copy is cached in each browser, so the app opens instantly and keeps working through a brief drop in connection, syncing when it's back.
 
-The first time a browser that used the old version opens the app against an empty database, it copies what it had saved in local storage into SQLite. Settings can still download a backup or restore one.
+The first time a browser that used the pre-Firestore version opens the app against an empty database, it copies what it had saved in local storage into Firestore. Settings can still download a backup or restore one.
+
+## Deploying to Firebase
+
+Hosted on Firebase Hosting (the built frontend) + Firestore (the data). Project: **`dart-comp-up`**.
+
+**One-time setup:**
+
+1. In the [Firebase console](https://console.firebase.google.com/project/dart-comp-up), register a **Web app** (Project settings → General → Your apps → Web). Copy the config values into `src/lib/firebase.ts` (or into a `.env.local` using the `VITE_FIREBASE_*` names) — `apiKey`, `messagingSenderId`, and `appId` are the ones not already filled in.
+2. In the console, create a **Firestore Database** (Build → Firestore Database → Create, start in production mode — the rules in `firestore.rules` will be applied on deploy).
+3. Install the CLI and sign in:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   ```
+
+**Deploy (every time):**
+
+```
+npm run deploy
+```
+
+This builds `dist` and pushes both the site and the Firestore rules. The live URL is `https://dart-comp-up.web.app`.
+
+> **Access:** `firestore.rules` currently allows anyone with the project to read and write the shared state (no login), matching the old server. Fine for a private app shared among friends; lock it down with Firebase Auth if the URL could become public.
 
 ## Code map
 
 - `src/lib/engine.ts`: rules for every game. A match is a list of darts that gets replayed, which is what makes undo simple.
 - `src/lib/checkout.ts`: finish suggestions.
 - `src/lib/stats.ts`: ratings and career numbers, worked out from the match history.
-- `src/lib/store.ts`: the data on screen and the actions that change it. Each change is sent to the server in order and retried if the server can't be reached.
-- `server/db.ts`: the SQLite tables and queries.
-- `server/api.ts`: the `/api` routes, plugged into the Vite server.
+- `src/lib/store.ts`: the data on screen and the actions that change it. Each change writes the shared state document to Firestore; live updates from other devices arrive over a snapshot listener.
+- `src/lib/firebase.ts`: Firebase app + Firestore setup (with offline cache).
+- `server/`: the old SQLite + `/api` server, kept for reference. No longer used — the app talks to Firestore directly.
 - `src/components/Dartboard.tsx`: the tappable board, also used for the heat map.
 - `src/screens/`: one file per screen.

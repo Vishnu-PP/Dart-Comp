@@ -2,3 +2,5 @@ node_modules
 dist
 *.log
 data
+.env.local
+.firebase

@@ -22,7 +22,7 @@ function start() {
         <div className="page page-narrow">
           <h1 className="display">Can't reach Dart Night</h1>
           <p className="error">
-            Players and matches are kept on the computer running Dart Night. Check it's still running, then try again.
+            Couldn't load your players and matches. Check your internet connection, then try again.
           </p>
           <button type="button" className="btn" onClick={start}>
             Try again

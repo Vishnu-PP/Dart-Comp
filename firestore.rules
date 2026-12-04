@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// OPEN ACCESS: anyone who knows the project can read and write the shared Dart Night
+// state. This matches the old server (no login) and is fine for a private app shared
+// among friends. If the URL could become public, lock this down with Firebase Auth.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /app/state {
+      allow read, write: if true;
+    }
+  }
+}

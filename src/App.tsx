@@ -21,7 +21,7 @@ export default function App() {
     <>
       {offline && (
         <p className="offline" role="status">
-          Can't reach the computer running Dart Night. Your changes will save when it's back.
+          You're offline. Your changes are saved here and will sync when you're back.
         </p>
       )}
       <Screens />
