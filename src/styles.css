@@ -2018,3 +2018,46 @@ input.wide {
   pointer-events: none;
 }
 .board .seg { stroke: #111; stroke-width: 2.2; }
+
+/* ---- Automatic (camera) scoring ---- */
+.detect-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.85rem;
+}
+.detect-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--board-red);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+.detect-dot.is-on {
+  background: var(--board-green, #4caf50);
+}
+.detect-status {
+  opacity: 0.85;
+}
+.detect-last {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.detect-sim {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.detect-chip {
+  gap: 0.35rem;
+}
+.detect-chip-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

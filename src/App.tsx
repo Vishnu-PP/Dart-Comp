@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { startDetection } from './lib/detect';
 import { career } from './lib/stats';
 import { useData, useOffline } from './lib/store';
 import { MatchScreen } from './screens/Game';
@@ -17,6 +18,9 @@ const TABS: { id: Tab; label: string }[] = [
 
 export default function App() {
   const offline = useOffline();
+  useEffect(() => {
+    startDetection(); // idempotent; connects the auto-scoring SSE stream
+  }, []);
   return (
     <>
       {offline && (
