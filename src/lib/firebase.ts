@@ -10,12 +10,12 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 // You can also override any of them with a VITE_FIREBASE_* entry in a .env.local file.
 const env = import.meta.env;
 const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY ?? 'PASTE_API_KEY',
+  apiKey: env.VITE_FIREBASE_API_KEY ?? 'AIzaSyCXuLthu_qDlpgbX9wWUOY2DqAMK-tJ_AY',
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN ?? 'dart-comp-up.firebaseapp.com',
   projectId: env.VITE_FIREBASE_PROJECT_ID ?? 'dart-comp-up',
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET ?? 'dart-comp-up.firebasestorage.app',
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? 'PASTE_SENDER_ID',
-  appId: env.VITE_FIREBASE_APP_ID ?? 'PASTE_APP_ID',
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '1041631622041',
+  appId: env.VITE_FIREBASE_APP_ID ?? '1:1041631622041:web:df77ecb8fc7c1806849908',
 };
 
 export const app = initializeApp(firebaseConfig);
