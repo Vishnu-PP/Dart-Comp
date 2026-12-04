@@ -2,6 +2,7 @@
   "name": "dart-comp",
   "private": true,
   "version": "1.0.0",
+  "homepage": "https://dart-comp-up.web.app",
   "type": "module",
   "scripts": {
     "dev": "vite",

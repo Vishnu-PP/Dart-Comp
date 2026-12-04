@@ -2,6 +2,8 @@
 
 Score darts matches with friends and keep a running table of who's best.
 
+**▶ Play it live: [dart-comp-up.web.app](https://dart-comp-up.web.app)**
+
 ## Run it
 
 ```
