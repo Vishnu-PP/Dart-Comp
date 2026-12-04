@@ -1,0 +1,10 @@
+{
+  "name": "Dart Night",
+  "short_name": "Dart Night",
+  "description": "Score darts matches with friends and keep a running table.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F2E27",
+  "theme_color": "#0F2E27",
+  "icons": [{ "src": "/board.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
