@@ -35,21 +35,37 @@ camera index or ring sizes).
 ## 2. Run the detector
 
 ```
-python detect.py          # (arrives in P2 -- live capture + detection)
+python detect.py                 # live camera -> POSTs to the app
+python detect.py --dry-run       # detect but print instead of POSTing
+python detect.py --debug         # show camera + "new since baseline" windows
+python detect.py --entry-rule lowest   # if the tip end is mis-picked, try this
+python detect.py --frames dir/   # replay a folder of images (offline testing)
 ```
 
-## What's here now (P0 + P1)
+How it reads a dart: big motion (your arm) arms it; when the scene goes still
+again it diffs against the last stable frame, finds the new blob (the dart),
+takes the tip, maps it through the homography and scores it. After darts are
+pulled it re-baselines (press `b` in `--debug`, or it detects the big change).
+
+## What's here (P0 + P1 + P2)
 
 - `dartscore/geometry.py` — point (board mm) → `{n, m}`. Pure, no deps.
 - `dartscore/homography.py` — image pixels → board mm (numpy).
+- `dartscore/pipeline.py` — frame-diff → blob → tip → score → confidence.
 - `dartscore/config.py`, `camera.py` — settings + camera open with
   auto-exposure / white-balance / focus **locked** (vital for stable
   frame-differencing on a no-IR webcam).
-- `calibrate.py` — the click tool above.
-- `tests/` — run `python -m unittest discover -s tests`.
+- `calibrate.py` — the click tool above. `detect.py` — the live loop.
+- `tests/` — `python -m unittest discover -s tests` (geometry, homography,
+  and the detection pipeline on synthetic frames; no camera needed).
 
-`detect.py` (the live capture + dart-arrival pipeline) is P2 — built against
-your real camera feed.
+### Tuning (P4, against your real feed)
+
+Edit `config.json` `detect` block: `diff_threshold`, `min/max_blob_area`,
+`settle_frames`/`settle_threshold` (how still = "landed"), and
+`confidence_auto` (how sure before it adds hands-free vs. asks you). Start with
+`--debug --dry-run` and watch the mask until single darts show as one clean
+streak, then drop `--dry-run`.
 
 ## Notes on accuracy
 

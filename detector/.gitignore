@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 config.json
 .venv/
+synframes/
+syn_config.json
+data/
