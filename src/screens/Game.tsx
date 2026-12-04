@@ -22,6 +22,16 @@ import {
 import { TIPS, bustReason } from '../lib/help';
 import { say, thud } from '../lib/sound';
 import { actions } from '../lib/store';
+import {
+  clearPendingForManual,
+  confirmPending,
+  consumeIncoming,
+  detectConfig,
+  dismissPending,
+  simulateDart,
+  useDetection,
+  type DetectState,
+} from '../lib/detect';
 import type { Dart, Data, Player } from '../lib/types';
 import { Summary } from './Summary';
 
@@ -133,6 +143,21 @@ function Play({ data, state, players, onLeave }: Props & { state: GameState; pla
     navigator.vibrate?.(12);
     if (next.turns.length > state.turns.length) announce(next.turns[next.turns.length - 1], next);
   }
+
+  /** A dart the user entered by hand -- clears any camera suggestion first. */
+  function manualThrow(d: Dart) {
+    clearPendingForManual();
+    throwDart(d);
+  }
+
+  // The camera relays confident darts; add them through the same path as a tap.
+  const det = useDetection();
+  useEffect(() => {
+    if (!det.incoming) return;
+    const d = consumeIncoming();
+    if (d) throwDart(d);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [det.incoming?.id]);
 
   const now = state.current;
   const active = state.players[now];
@@ -294,13 +319,34 @@ function Play({ data, state, players, onLeave }: Props & { state: GameState; pla
           <div className="throw-area">
             {settings.input === 'board' ? (
               <Dartboard
-                onHit={throwDart}
+                onHit={manualThrow}
                 turnDarts={state.turnDarts}
                 dim={config.mode === 'cricket' ? (n) => !CRICKET_NUMBERS.includes(n) : undefined}
                 target={config.mode === 'clock' ? active.target : undefined}
               />
             ) : (
-              <Keypad onHit={throwDart} />
+              <Keypad onHit={manualThrow} />
+            )}
+            {det.pending && (
+              <div className="call call-plain detect-chip" role="status">
+                <strong>Camera sees {dartLabel({ n: det.pending.n, m: det.pending.m as Dart['m'] })}?</strong>
+                <span>{Math.round(det.pending.confidence * 100)}% sure — add it, or tap the board to correct</span>
+                <div className="detect-chip-actions">
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    onClick={() => {
+                      const d = confirmPending();
+                      if (d) throwDart(d);
+                    }}
+                  >
+                    Add {dartLabel({ n: det.pending.n, m: det.pending.m as Dart['m'] })}
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => dismissPending()}>
+                    Dismiss
+                  </button>
+                </div>
+              </div>
             )}
             {call && (
               <div key={call.id} className={`call call-${call.tone}`} role="status">
@@ -309,8 +355,9 @@ function Play({ data, state, players, onLeave }: Props & { state: GameState; pla
               </div>
             )}
           </div>
+          <DetectBar det={det} />
           <div className="throw-bar">
-            <button type="button" className="btn btn-quiet" onClick={() => throwDart({ n: 0, m: 0 })}>
+            <button type="button" className="btn btn-quiet" onClick={() => manualThrow({ n: 0, m: 0 })}>
               Miss
             </button>
             <button type="button" className="btn btn-quiet" disabled={live.darts.length === 0} onClick={() => actions.undo()}>
@@ -330,6 +377,54 @@ function Play({ data, state, players, onLeave }: Props & { state: GameState; pla
       </div>
 
       {rulesOpen && <RulesSheet mode={config.mode} onClose={() => setRulesOpen(false)} />}
+    </div>
+  );
+}
+
+/** Auto-scoring status, controls, and (in dev) buttons to fake a detected dart. */
+function DetectBar({ det }: { det: DetectState }) {
+  const dot = det.connected ? 'is-on' : 'is-off';
+  const status = det.connected ? 'Camera link' : 'No camera link';
+  return (
+    <div className="detect-bar" aria-label="Automatic scoring">
+      <span className={'detect-dot ' + dot} aria-hidden="true" />
+      <span className="detect-status">{status}</span>
+      <button
+        type="button"
+        className="btn btn-ghost"
+        role="switch"
+        aria-checked={det.enabled}
+        onClick={() => detectConfig.setEnabled(!det.enabled)}
+      >
+        Auto-score {det.enabled ? 'on' : 'off'}
+      </button>
+      <div className="seg-control" role="group" aria-label="Auto-scoring mode">
+        <button type="button" aria-pressed={det.mode === 'auto'} onClick={() => detectConfig.setMode('auto')}>
+          Hands-free
+        </button>
+        <button type="button" aria-pressed={det.mode === 'confirm'} onClick={() => detectConfig.setMode('confirm')}>
+          Confirm each
+        </button>
+      </div>
+      {det.last && (
+        <span className="detect-last">
+          last: {det.last.source} {det.last.n === 0 ? 'miss' : `${['', 'S', 'D', 'T'][det.last.m]}${det.last.n}`} (
+          {Math.round(det.last.confidence * 100)}%)
+        </span>
+      )}
+      {import.meta.env.DEV && (
+        <span className="detect-sim">
+          <button type="button" className="btn btn-quiet" onClick={() => simulateDart(20, 3, 0.95)}>
+            Sim T20
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => simulateDart(16, 2, 0.5)}>
+            Sim D16 (low)
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => simulateDart(25, 2, 0.9)}>
+            Sim Bull
+          </button>
+        </span>
+      )}
     </div>
   );
 }

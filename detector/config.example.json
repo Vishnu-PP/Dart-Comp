@@ -1,0 +1,32 @@
+{
+  "homography": null,
+  "board": {
+    "r_double_bull": 6.35,
+    "r_single_bull": 15.9,
+    "r_triple_inner": 99.0,
+    "r_triple_outer": 107.0,
+    "r_double_inner": 162.0,
+    "r_double_outer": 170.0,
+    "angle_offset_deg": 0.0
+  },
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "auto_exposure": false,
+    "exposure": null,
+    "auto_white_balance": false,
+    "autofocus": false,
+    "focus": null
+  },
+  "detect": {
+    "diff_threshold": 25,
+    "min_blob_area": 120,
+    "max_blob_area": 40000,
+    "settle_frames": 6,
+    "settle_threshold": 1.2,
+    "confidence_auto": 0.75
+  },
+  "server_url": "http://localhost:5180",
+  "calibration_error_mm": null
+}
